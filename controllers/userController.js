@@ -19,7 +19,7 @@ const register = async (req, res) => {
             email
         }
         const user = new User(newUser);
-        user.save();
+        await user.save();
         res.status(201).json({
             message: "Created new user",
             user
@@ -81,8 +81,32 @@ const logout = (req, res) => {
 const getDashboard = async (req, res) => {
     const id = req.session.userId;
 
+    if (!id) {
+        return res.status(401).json({
+            message: "You need to log in"
+        })
+    }
+
     try {
-        const user = await User.findById(id).populate('bookings');
+        let total = 0;
+        let confirmed = 0;
+        let cancelled = 0;
+        let pending = 0;
+
+        const user = await User.findById(id);
+        const bookings = await Booking.find({ user: id });
+
+        bookings.forEach((booking) => {
+            if (booking.status === "confirmed") {
+                confirmed++
+            } else if (booking.status === "pending") {
+                pending++
+            } else {
+                cancelled++;
+            }
+        })
+
+        total = bookings.length;
 
         if (!user) {
             return res.status(401).json({
@@ -92,7 +116,11 @@ const getDashboard = async (req, res) => {
         res.status(200).json({
             name: user.name,
             email: user.email,
-            bookings: user.bookings
+            bookings,
+            confirmed,
+            pending,
+            cancelled,
+            total
         })
     } catch (error) {
         res.status(500).json({
@@ -103,6 +131,13 @@ const getDashboard = async (req, res) => {
 
 const addBooking = async (req, res) => {
     const { eventName, eventDate, location, ticketCount, status } = req.body;
+
+    if (!eventName || !eventDate || !location || !ticketCount || !status) {
+        return res.status(400).json({
+            message: "All fields are required"
+        })
+    }
+
     const user = req.session.userId;
 
     const newBooking = {
@@ -118,10 +153,6 @@ const addBooking = async (req, res) => {
         const booking = new Booking(newBooking);
         await booking.save()
 
-        const userDetails = await User.findByIdAndUpdate(user);
-        userDetails.bookings.push(booking);
-        await userDetails.save();
-
         res.status(201).json({
             message: "Booking created successfuly"
         })
@@ -132,4 +163,57 @@ const addBooking = async (req, res) => {
     }
 }
 
-export { login, register, logout, getDashboard, addBooking }
+
+const editBooking = async (req, res) => {
+    const { id } = req.params;
+    const { eventName, eventDate, location, ticketCount, status } = req.body;
+
+    if (!eventName || !eventDate || !location || !ticketCount || !status) {
+        return res.status(400).json({
+            message: "All fields are required"
+        })
+    }
+
+    const updatedData = {
+        eventName,
+        eventDate,
+        location,
+        ticketCount,
+        status,
+    }
+
+    try {
+        await Booking.findByIdAndUpdate(id, updatedData)
+        res.status(200).json({
+            message: "Booking details updated successfuly"
+        })
+    } catch (err) {
+        res.status(500).json({
+            message: "Booking updation failed"
+        })
+    }
+}
+
+const viewBooking = async (req, res) => {
+    const { id } = req.params;
+
+    try {
+        const booking = await Booking.findById(id);
+        if (!booking) {
+            return res.status(400).json({
+                message: "Booking not found"
+            })
+        }
+
+        res.status(200).json({
+            message: "Fetched booking details",
+            booking
+        })
+    } catch (err) {
+        res.status(500).json({
+            message: "Error occured"
+        })
+    }
+}
+
+export { login, register, logout, getDashboard, addBooking, editBooking, viewBooking }

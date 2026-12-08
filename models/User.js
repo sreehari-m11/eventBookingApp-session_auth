@@ -14,13 +14,7 @@ const userSchema = new mongoose.Schema({
     password: {
         type: String,
         required: true
-    },
-    bookings: [
-        {
-            type: Schema.Types.ObjectId,
-            ref: 'Booking'
-        }
-    ]
+    }
 })
 
 const User = mongoose.model('User', userSchema);

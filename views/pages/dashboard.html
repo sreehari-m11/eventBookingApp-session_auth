@@ -17,19 +17,21 @@
 
             <p class="font-[Bricolage_Grotesque] text-lg font-extrabold text-[#4033D6]">ManageEvent</p>
             <div class="flex gap-5 items-center">
-                <p class="text-sm">Signed in as <span class="font-bold" id="userNav"></span></p>
+                <p class="text-sm" id="userName">Signed in as <span class="font-bold" id="userNav"></span></p>
                 <button
                     class="text-sm border-2 border-[#E6DFD3] py-1 px-4 rounded-lg hover:cursor-pointer hover:bg-[#ECEAFD] flex items-center justify-around"
                     id="logoutBtn"><span><img src="../assets/logout.svg" alt="logout.svg"
                             class=""></span>Logout</button>
+                <a href="./login.html" style="display: none;"
+                    class="text-sm bg-blue-800 py-2 px-6 text-white rounded-lg hover:cursor-pointer hover:bg-blue-900 flex items-center justify-around"
+                    id="loginBtn">
+                    Login
+                </a>
             </div>
 
         </nav>
     </header>
     <main>
-        <div>
-            <!-- <p id="message" class="text-xl font-bold text-red-500"></p> -->
-        </div>
 
         <div id="successMsgSection"
             class="flex justify-between items-center max-w-xl m-auto px-4 py-5 mt-2 bg-green-500/20 rounded-2xl border border-green-400"
@@ -39,7 +41,7 @@
                 class="hover:bg-green-500/10 hover:cursor-pointer font-extrabold size-8 rounded-full">X</button>
         </div>
 
-        <div class="flex flex-col gap-10">
+        <div id="bookingSummary" class="flex flex-col gap-10">
             <div class="flex mx-auto lg:min-w-6xl max-w-8xl justify-between items-end mt-10">
                 <div>
                     <h1 class="font-[Bricolage_Grotesque] text-5xl font-bold">Your Bookings</h1>
@@ -68,15 +70,15 @@
                     </div>
 
 
-                    <form action="/addbooking" class="flex flex-col gap-6" id="addBookingForm">
+                    <form action="/addbooking" method="POST" class="flex flex-col gap-6" id="addBookingForm">
                         <div class="flex flex-col gap-1">
                             <label for="eventName" class="font-medium">Event name</label>
                             <input type="text" name="eventName" id="eventName"
                                 class="border border-[#E6DFD3] p-2 rounded-xl" placeholder="Event name">
                         </div>
                         <div class="flex flex-col gap-1">
-                            <label for="eventDate" class="font-medium">Event date</label>
-                            <input type="date" name="eventDate" id="eventDate"
+                            <label for="evenDate" class="font-medium">Event date</label>
+                            <input type="date" name="evenDate" id="eventDate"
                                 class="border border-[#E6DFD3] p-2 rounded-xl">
                         </div>
                         <div class="flex flex-col gap-1">
@@ -93,8 +95,64 @@
                             <label for="status" class="font-medium">Booking status</label>
                             <select name="status" id="status" class="border border-[#E6DFD3] p-2 rounded-xl">
                                 <option value="pending">Pending</option>
-                                <option value="Confirmed">Confirmed</option>
-                                <option value="Cancelled">Cancelled</option>
+                                <option value="confirmed">Confirmed</option>
+                                <option value="cancelled">Cancelled</option>
+                            </select>
+                        </div>
+                        <div class="flex gap-2 flex-row-reverse">
+                            <button type="submit"
+                                class="py-2 px-6 rounded-lg bg-[#4033D6] text-white hover:cursor-pointer hover:bg-[#382bcf]">Submit</button>
+                            <button id="cancel" type="button"
+                                class="border border-[#E6DFD3] py-2 px-6 rounded-lg hover:cursor-pointer hover:bg-[#ECEAFD]">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+
+            </dialog>
+
+            <!-- edit dialog -->
+
+            <dialog id="edit-dialog" class="m-auto rounded-2xl py-6 px-8 backdrop:bg-[#1C1B2E]/60">
+                <div class="flex flex-col gap-10">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h2 class="font-[Bricolage_Grotesque] text-4xl lg:min-w-xl font-bold">Edit Booking</h2>
+                            <p class="text-[#5F5C72]">Fill in the event details below</p>
+                        </div>
+                        <div>
+                            <button id="close-editDialog"
+                                class="px-6 py-2 bg-red-500 text-white rounded-lg hover:cursor-pointer hover:bg-red-600">Close</button>
+                        </div>
+                    </div>
+
+
+                    <form class="flex flex-col gap-6" id="editBookingForm">
+                        <div class="flex flex-col gap-1">
+                            <label for="eventName" class="font-medium">Event name</label>
+                            <input type="text" name="eventName" id="editEventName"
+                                class="border border-[#E6DFD3] p-2 rounded-xl" placeholder="Event name">
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <label for="editEvenDate" class="font-medium">Event date</label>
+                            <input type="date" name="evenDate" id="editEventDate"
+                                class="border border-[#E6DFD3] p-2 rounded-xl">
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <label for="tickets" class="font-medium">No of tickets</label>
+                            <input type="number" name="ticketCount" id="editTickets"
+                                class="border border-[#E6DFD3] p-2 rounded-xl">
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <label for="location" class="font-medium">Event location</label>
+                            <input type="text" name="location" id="editLocation"
+                                class="border border-[#E6DFD3] p-2 rounded-xl">
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <label for="status" class="font-medium">Booking status</label>
+                            <select name="status" id="editStatus" class="border border-[#E6DFD3] p-2 rounded-xl">
+                                <option value="pending">Pending</option>
+                                <option value="confirmed">Confirmed</option>
+                                <option value="cancelled">Cancelled</option>
                             </select>
                         </div>
                         <div class="flex gap-2 flex-row-reverse">
@@ -112,24 +170,51 @@
                 <div class="flex justify-between">
                     <div class="bg-white w-1/4 p-4 rounded-2xl">
                         <p class="text-[#5F5C72]">Total bookings</p>
-                        <p class="text-3xl font-bold font-[Bricolage_Grotesque]">5</p>
+                        <p id="totalCount" class="text-3xl font-bold font-[Bricolage_Grotesque]">5</p>
                     </div>
                     <div class="bg-white w-1/4 p-4 rounded-2xl">
                         <p class="text-[#5F5C72]">Confirmed</p>
-                        <p class="text-3xl font-bold font-[Bricolage_Grotesque]">3</p>
+                        <p id="confirmedCount" class="text-3xl font-bold font-[Bricolage_Grotesque]">3</p>
                     </div>
                     <div class="bg-white w-1/4 p-4 rounded-2xl">
                         <p class="text-[#5F5C72]">Pending</p>
-                        <p class="text-3xl font-bold font-[Bricolage_Grotesque]">1</p>
+                        <p id="pendingCount" class="text-3xl font-bold font-[Bricolage_Grotesque]">1</p>
                     </div>
                 </div>
                 <div class="bg-white lg:min-w-6xl max-w-8xl p-4 rounded-2xl">
                     <p class="text-[#5F5C72]">Cancelled</p>
-                    <p class="text-3xl font-bold font-[Bricolage_Grotesque]">1</p>
+                    <p id="cancelledCount" class="text-3xl font-bold font-[Bricolage_Grotesque]">1</p>
                 </div>
             </div>
 
         </div>
+
+
+
+        <!-- Replace your whole #eventsdiv block with this -->
+        <section class="mx-auto mt-10 max-w-7xl px-4" aria-label="Booking list" id="bookingListSection">
+            <!-- scroll box: the table scrolls sideways on small screens instead of squashing -->
+            <div class="overflow-x-auto rounded-2xl border border-[#E6DFD3] bg-white">
+                <table class="w-full min-w-[900px] text-left">
+                    <thead class="bg-[#F3EDE3] text-xs uppercase tracking-wider text-[#5F5C72]">
+                        <tr>
+                            <th scope="col" class="px-6 py-3 font-semibold">Event</th>
+                            <th scope="col" class="px-6 py-3 font-semibold">Date</th>
+                            <th scope="col" class="px-6 py-3 font-semibold">Location</th>
+                            <th scope="col" class="px-6 py-3 font-semibold">Tickets</th>
+                            <th scope="col" class="px-6 py-3 font-semibold">Status</th>
+                            <th scope="col" class="px-6 py-3 text-right font-semibold">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <!-- JS will fill this: one <tr> per booking -->
+                    <tbody id="bookingsBody" class="divide-y divide-[#EFE8DC]">
+
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
     </main>
 
 
