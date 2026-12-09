@@ -68,6 +68,20 @@ async function getBookings() {
         } else {
 
             bookings.forEach((booking) => {
+
+                let statusStyle;
+                let badgeStyle;
+                if (booking.status === 'confirmed') {
+                    badgeStyle = 'inline-flex items-center gap-2 rounded-full bg-[#DDF3E7] px-3 py-1 text-sm font-semibold text-[#0B6B43]'
+                    statusStyle = 'size-2 rounded-full bg-[#0B6B43]'
+                } else if (booking.status === 'pending') {
+                    badgeStyle = 'inline-flex items-center gap-2 rounded-full bg-[#DDF3E7] px-3 py-1 text-sm font-semibold text-[#7A4E00]'
+                    statusStyle = 'size-2 rounded-full bg-[#7A4E00]'
+                } else {
+                    badgeStyle = 'inline-flex items-center gap-2 rounded-full bg-[#DDF3E7] px-3 py-1 text-sm font-semibold text-[#A3211A]'
+                    statusStyle = 'size-2 rounded-full bg-[#A3211A]'
+                }
+
                 str += `
            
                 <tr class="hover:bg-[#FAF6F0]">
@@ -77,15 +91,15 @@ async function getBookings() {
                             <td class="px-6 py-4 text-[#3A384D]">${booking.ticketCount}</td>
                             <td class="px-6 py-4">
                                 <span
-                                    class="inline-flex items-center gap-2 rounded-full bg-[#DDF3E7] px-3 py-1 text-sm font-semibold text-[#0B6B43]">
-                                    <span class="size-2 rounded-full bg-[#0B6B43]"></span>${booking.status}
+                                    class="${badgeStyle}">
+                                    <span class="${statusStyle}"></span>${booking.status}
                                 </span>
                             </td>
                             <td class="px-6 py-4">
                                 <div class="flex justify-end gap-2">
                                     <button type="button" onclick="editBooking('${booking._id}')"
                                         class="rounded-lg px-3 py-2 text-sm font-semibold text-[#4033D6] hover:cursor-pointer hover:bg-[#ECEAFD]">Edit</button>
-                                    <button type="button" data-id="${booking._id}"
+                                    <button type="button" data-id="${booking._id}" onclick="deleteBooking('${booking._id}')"
                                         class="rounded-lg px-3 py-2 text-sm font-semibold text-[#B3261E] hover:cursor-pointer hover:bg-[#FBE0DD]">Delete</button>
                                 </div>
                             </td>
@@ -224,6 +238,28 @@ async function editBooking(id) {
 document.getElementById('close-editDialog').addEventListener('click', () => {
     editDialog.close();
 })
+
+
+async function deleteBooking(id) {
+    try {
+        const response = await fetch(`/booking/${id}`, {
+            method: "DELETE"
+        })
+
+        const data = await response.json()
+        if (!response.ok) {
+            throw new Error(data.message)
+        }
+        window.location.reload();
+        successMsg.innerText = data.message;
+        successMsgSection.style.display = 'flex';
+
+    } catch (error) {
+        console.log(error)
+        successMsg.innerText = error.message;
+        successMsgSection.style.display = 'flex';
+    }
+}
 
 
 

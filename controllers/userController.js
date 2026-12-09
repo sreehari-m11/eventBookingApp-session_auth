@@ -216,4 +216,20 @@ const viewBooking = async (req, res) => {
     }
 }
 
-export { login, register, logout, getDashboard, addBooking, editBooking, viewBooking }
+
+const deleteBooking = async (req, res) => {
+    const { id } = req.params;
+    try {
+        await Booking.findByIdAndDelete(id);
+        res.status(200).json({
+            message: "Booking deleted successfuly"
+        })
+    } catch (error) {
+        console.log(error);
+        res.status(500).json({
+            message: error.message
+        })
+    }
+}
+
+export { login, register, logout, getDashboard, addBooking, editBooking, viewBooking, deleteBooking }
