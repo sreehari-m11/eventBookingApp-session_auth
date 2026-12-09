@@ -86,7 +86,7 @@ async function getBookings() {
            
                 <tr class="hover:bg-[#FAF6F0]">
                             <td class="px-6 py-4 font-semibold">${booking.eventName}</td>
-                            <td class="px-6 py-4 text-[#3A384D]">${booking.eventDate}</td>
+                            <td class="px-6 py-4 text-[#3A384D]">${new Date(booking.eventDate).toISOString().split('T')[0]}</td>
                             <td class="px-6 py-4 text-[#3A384D]">${booking.location}</td>
                             <td class="px-6 py-4 text-[#3A384D]">${booking.ticketCount}</td>
                             <td class="px-6 py-4">
@@ -194,7 +194,7 @@ async function editBooking(id) {
         }
 
         document.getElementById('editEventName').value = data.booking.eventName;
-        document.getElementById('editEventDate').value = data.booking.eventDate;
+        document.getElementById('editEventDate').value = new Date(data.booking.eventDate).toISOString().split('T')[0];
         document.getElementById('editLocation').value = data.booking.location;
         document.getElementById('editTickets').value = data.booking.ticketCount;
         document.getElementById('editStatus').value = data.booking.status;

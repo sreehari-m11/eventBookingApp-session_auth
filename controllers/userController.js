@@ -130,6 +130,14 @@ const getDashboard = async (req, res) => {
 }
 
 const addBooking = async (req, res) => {
+    const id = req.session.userId;
+
+    if (!id) {
+        return res.status(401).json({
+            message: "You need to log in"
+        })
+    }
+
     const { eventName, eventDate, location, ticketCount, status } = req.body;
 
     if (!eventName || !eventDate || !location || !ticketCount || !status) {
@@ -165,6 +173,15 @@ const addBooking = async (req, res) => {
 
 
 const editBooking = async (req, res) => {
+
+    const uid = req.session.userId;
+
+    if (!uid) {
+        return res.status(401).json({
+            message: "You need to log in"
+        })
+    }
+
     const { id } = req.params;
     const { eventName, eventDate, location, ticketCount, status } = req.body;
 
@@ -195,6 +212,15 @@ const editBooking = async (req, res) => {
 }
 
 const viewBooking = async (req, res) => {
+
+    const uid = req.session.userId;
+
+    if (!uid) {
+        return res.status(401).json({
+            message: "You need to log in"
+        })
+    }
+
     const { id } = req.params;
 
     try {
@@ -218,6 +244,14 @@ const viewBooking = async (req, res) => {
 
 
 const deleteBooking = async (req, res) => {
+    const uid = req.session.userId;
+
+    if (!uid) {
+        return res.status(401).json({
+            message: "You need to log in"
+        })
+    }
+
     const { id } = req.params;
     try {
         await Booking.findByIdAndDelete(id);
