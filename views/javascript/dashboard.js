@@ -128,8 +128,6 @@ openBtn.addEventListener('click', () => {
 
 closeBtn.addEventListener('click', () => {
     bookingDialog.close()
-    successMsgSection.style.display = 'flex';
-    successMsg.innerText = "Closed form"
 })
 
 cancelBtn.addEventListener('click', () => {
